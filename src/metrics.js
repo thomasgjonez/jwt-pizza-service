@@ -148,6 +148,8 @@ class Metrics {
             this.purchaseLatencySum / this.purchaseLatencyCount;
           this.purchaseLatencySum = 0;
           this.purchaseLatencyCount = 0;
+        } else {
+          this.lastPurchaseLatency = 0;
         }
         this.sendMetricToGrafana(
           "purchase_latency",
@@ -182,6 +184,8 @@ class Metrics {
             this.requestLatencySum / this.requestLatencyCount;
           this.requestLatencySum = 0;
           this.requestLatencyCount = 0;
+        } else {
+          this.lastRequestLatency = 0;
         }
         this.sendMetricToGrafana(
           "request_latency",
