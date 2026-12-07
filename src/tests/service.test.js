@@ -13,7 +13,8 @@ test('docs endpoint lists all router docs', async () => {
   expect(res.status).toBe(200);
   expect(Array.isArray(res.body.endpoints)).toBe(true);
   expect(res.body.endpoints.length).toBeGreaterThan(0);
-  expect(res.body.config).toMatchObject({ factory: expect.any(String), db: expect.any(String) });
+  // Internal config (db host, factory url) must not be disclosed.
+  expect(res.body.config).toBeUndefined();
 });
 
 test('unknown endpoint returns 404', async () => {
@@ -22,7 +23,10 @@ test('unknown endpoint returns 404', async () => {
   expect(res.body.message).toBe('unknown endpoint');
 });
 
-test('reflects request origin for CORS', async () => {
-  const res = await request(app).get('/').set('Origin', 'https://example.com');
-  expect(res.headers['access-control-allow-origin']).toBe('https://example.com');
+test('allows only allowlisted origins for CORS', async () => {
+  const allowed = await request(app).get('/').set('Origin', 'https://pizza.pizza-tgjones.click');
+  expect(allowed.headers['access-control-allow-origin']).toBe('https://pizza.pizza-tgjones.click');
+
+  const disallowed = await request(app).get('/').set('Origin', 'https://example.com');
+  expect(disallowed.headers['access-control-allow-origin']).toBeUndefined();
 });

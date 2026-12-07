@@ -1,11 +1,23 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const rateLimit = require('express-rate-limit');
 const config = require('../config.js');
 const { asyncHandler } = require('../endpointHelper.js');
 const { DB, Role } = require('../database/database.js');
 const metrics = require('../metrics.js');
 
 const authRouter = express.Router();
+
+// Throttle repeated login/registration attempts to prevent brute force and
+// mass account creation. Skipped under test so the suite can authenticate freely.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { message: 'too many attempts, please try again later' },
+});
 
 authRouter.docs = [
   {
@@ -59,6 +71,7 @@ authRouter.authenticateToken = (req, res, next) => {
 // register
 authRouter.post(
   '/',
+  authLimiter,
   asyncHandler(async (req, res) => {
     const { name, email, password } = req.body;
     if (!name || !email || !password) {
@@ -76,6 +89,7 @@ authRouter.post(
 // login
 authRouter.put(
   '/',
+  authLimiter,
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
     let user;

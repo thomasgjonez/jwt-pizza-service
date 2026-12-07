@@ -80,8 +80,22 @@ test('franchisee can delete a store', async () => {
   expect(deleteRes.body.message).toBe('store deleted');
 });
 
-test('delete franchise', async () => {
+test('delete franchise requires authentication', async () => {
   const deleteRes = await request(app).delete(`/api/franchise/${franchise.id}`);
+  expect(deleteRes.status).toBe(401);
+});
+
+test('delete franchise forbidden for outsider', async () => {
+  const deleteRes = await request(app)
+    .delete(`/api/franchise/${franchise.id}`)
+    .set('Authorization', `Bearer ${outsider.token}`);
+  expect(deleteRes.status).toBe(403);
+});
+
+test('delete franchise', async () => {
+  const deleteRes = await request(app)
+    .delete(`/api/franchise/${franchise.id}`)
+    .set('Authorization', `Bearer ${adminToken}`);
   expect(deleteRes.status).toBe(200);
   expect(deleteRes.body.message).toBe('franchise deleted');
 });
